@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 interface ImageSectionProps {
@@ -60,24 +60,33 @@ const ImageSection: React.FC<ImageSectionProps> = ({ setScore }) => {
     },
   ];
 
+  const [preview, setPreview] = useState<boolean>(false);
+  const [flip, setFlip] = useState(true);
   const [selected, setSelected] = useState<{ id: string; from: string }[]>([]);
   const [matched, setMatched] = useState<string[]>([]);
   const [dataOne, setDataOne] = useState<array[]>([]);
   const [dataTwo, setDataTwo] = useState<array[]>([]);
 
-  const tiles = 8; //hardcoded for now
-
-  const tigger = () => {
+  useEffect(() => {
+    setPreview(true);
     setSelected([]);
     setMatched([]);
     setScore(0);
-    const selectedCards = [...arr.slice(0, tiles)];
+
+    let range = Math.floor(Math.random() * 4);
+    const selectedCards = [...arr.slice(range, range + 8)];
     const shuffle = <T,>(arrs: T[]): T[] => {
       return [...arrs].sort(() => Math.random() - 0.5);
     };
     setDataOne(shuffle(selectedCards));
     setDataTwo(shuffle(selectedCards));
-  };
+
+    (() => {
+      setTimeout(() => {
+        setPreview(false);
+      }, 7000);
+    })();
+  }, [flip]);
 
   const handleFlip = (id: string, from: string) => {
     if (selected.length === 2) return;
@@ -94,7 +103,7 @@ const ImageSection: React.FC<ImageSectionProps> = ({ setScore }) => {
         setMatched((prev) => [...prev, id]);
 
         setTimeout(() => {
-          setScore((prev) => ++prev);
+          setScore((prev) => prev + 12.5);
           setSelected([]);
         }, 500);
       } else {
@@ -108,15 +117,8 @@ const ImageSection: React.FC<ImageSectionProps> = ({ setScore }) => {
   };
 
   return (
-    <>
-      <button
-        className="border px-6 py-2 ml-3.5 hover:cursor-pointer"
-        onClick={() => tigger()}
-      >
-        tiles
-      </button>
-
-      <div className="flex justify-center items-center m-5">
+    <div className=" flex justify-center">
+      <div className="m-10">
         <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 p-2">
           {dataOne &&
             dataOne.map((url: any, index: number) => {
@@ -128,6 +130,7 @@ const ImageSection: React.FC<ImageSectionProps> = ({ setScore }) => {
                     from="1st"
                     matched={matched.includes(url.code)}
                     flipped={
+                      preview ||
                       matched.includes(url.code) ||
                       selected.some(
                         (items) =>
@@ -149,6 +152,7 @@ const ImageSection: React.FC<ImageSectionProps> = ({ setScore }) => {
                     from="2nd"
                     matched={matched.includes(url.code)}
                     flipped={
+                      preview ||
                       matched.includes(url.code) ||
                       selected.some(
                         (items) =>
@@ -162,7 +166,18 @@ const ImageSection: React.FC<ImageSectionProps> = ({ setScore }) => {
             })}
         </div>
       </div>
-    </>
+      {matched.length == 8 && (
+        <div className="felx gap-2">
+          <h1>well done</h1>
+          <button
+            className="fixed border px-6 py-2 hover:cursor-pointer"
+            onClick={() => setFlip((prev) => !prev)}
+          >
+            Play again
+          </button>
+        </div>
+      )}
+    </div>
   );
 };
 
